@@ -1,114 +1,133 @@
-# Splunk-SOC-Monitoring-Lab
+# Splunk SOC Monitoring Lab
 
-## 📌 Project Overview
+## Project Overview
 
-This project focuses on building a hands-on Security Operations Center (SOC) monitoring lab using Splunk Enterprise and Splunk Universal Forwarder. The objective is to collect, forward, monitor, and analyze system logs to understand security events, identify suspicious activities, and develop practical Security Information and Event Management (SIEM) skills.
+The Splunk SOC Monitoring Lab is a hands-on Security Operations Center monitoring project designed to collect, centralize and analyze security logs from Windows and Linux environments using Splunk Enterprise.
 
-## 🎯 Project Objectives
+The project simulates a basic Security Operations Center environment in which endpoint logs are forwarded to a centralized monitoring platform for security visibility and investigation.
 
-- Configure Splunk Enterprise for centralized log monitoring.
-- Install and configure Splunk Universal Forwarder.
-- Collect and forward Windows system event logs.
-- Monitor system activities and security-related events.
-- Analyze logs using Splunk Search Processing Language (SPL).
-- Understand security event investigation and threat detection.
+## Objectives
 
-## 🛠️ Technology Stack
+- Configure a centralized Splunk Enterprise monitoring environment.
+- Collect Linux authentication and system logs.
+- Forward Windows Security Event Logs using Splunk Universal Forwarder.
+- Centralize logs using a dedicated Splunk index.
+- Explore Windows security events and Linux authentication activities.
+- Develop security detection searches and incident investigation workflows.
 
-| Technology | Purpose |
-|---|---|
-| Splunk Enterprise | Centralized log monitoring and analysis |
-| Splunk Universal Forwarder | Log collection and forwarding |
-| Windows 11 | Log source |
-| PowerShell | System administration and troubleshooting |
-| Linux | Command-line and security fundamentals |
-| SPL | Log searching and analysis |
+## Lab Architecture
 
-## 🏗️ Lab Architecture
+**Monitoring Server:** Ubuntu Linux (WSL2)  
+**Monitoring Platform:** Splunk Enterprise 10.6.2.5  
+**Windows Endpoint:** Windows 11  
+**Log Forwarder:** Splunk Universal Forwarder  
+**Receiving Port:** 9997  
+**Splunk Web Port:** 8000  
+**Splunk Index:** soc_logs
 
-The lab follows a centralized log monitoring architecture.
+### Log Collection Architecture
 
-```text
-+---------------------------+
-|      Windows 11           |
-|                           |
-|   Windows Event Logs      |
-+-------------+-------------+
-              |
-              v
-+---------------------------+
-| Splunk Universal          |
-| Forwarder                 |
-|                           |
-| Collects and forwards     |
-| system logs               |
-+-------------+-------------+
-              |
-              | Forwarded Logs
-              v
-+---------------------------+
-|     Splunk Enterprise     |
-|                           |
-|  Log Indexing             |
-|  Search & Analysis        |
-|  Security Monitoring      |
-+---------------------------+
+Windows 11 → Splunk Universal Forwarder → Ubuntu Splunk Enterprise
+
+Ubuntu Linux → Local Log Monitoring → Ubuntu Splunk Enterprise
+
+## Implemented Components
+
+### 1. Splunk Enterprise Installation
+- Installed Splunk Enterprise on Ubuntu Linux.
+- Configured and verified Splunk Web access.
+- Created a dedicated index named `soc_logs`.
+- Enabled receiving on TCP port 9997.
+
+### 2. Linux Log Monitoring
+
+Configured the following Linux log sources:
+
+| Log Source | Sourcetype | Purpose |
+|---|---|---|
+| `/var/log/auth.log` | `linux_secure` | Authentication and privilege-related activity |
+| `/var/log/syslog` | `syslog` | General system events |
+
+### 3. Windows Security Log Monitoring
+
+- Configured Splunk Universal Forwarder on Windows 11.
+- Configured forwarding to the Ubuntu Splunk receiver.
+- Enabled Windows Security Event Log collection.
+- Verified Windows events in the centralized `soc_logs` index.
+
+Windows log source: `WinEventLog:Security`
+
+Observed sourcetype: `XmlWinEventLog:Security`
+
+## Log Ingestion Verification
+
+### Linux Authentication Logs
+
+```spl
+index=soc_logs sourcetype=linux_secure
 ```
 
-## ⚙️ Implementation
+### Linux System Logs
 
-### 1. Splunk Enterprise Setup
-- Installed and configured Splunk Enterprise.
-- Accessed the Splunk Web Interface.
-- Configured the receiving port for incoming forwarded logs.
+```spl
+index=soc_logs sourcetype=syslog
+```
 
-### 2. Splunk Universal Forwarder Configuration
-- Installed Splunk Universal Forwarder on Windows.
-- Configured the forwarder to communicate with Splunk Enterprise.
-- Configured log forwarding through `outputs.conf`.
+### Windows Security Logs
 
-### 3. Log Collection
-- Identified Windows Event Logs as a source of system activity.
-- Configured log collection and forwarding.
-- Verified incoming events in Splunk.
+```spl
+index=soc_logs sourcetype=XmlWinEventLog:Security
+```
 
-### 4. Log Analysis
-- Explored collected events using Splunk Search Processing Language (SPL).
-- Practiced filtering, searching, and analyzing system logs.
-- Developed an understanding of security event monitoring.
+### Log Source Statistics
 
-## 🔍 Key Skills Developed
+```spl
+index=soc_logs
+| stats count by host, source, sourcetype
+```
 
-- SIEM Configuration and Monitoring
-- Windows Event Log Analysis
-- Log Collection and Forwarding
-- Splunk Universal Forwarder Configuration
-- Splunk Search Processing Language (SPL)
-- Linux and PowerShell Fundamentals
-- Security Monitoring and Event Investigation
-- SOC Operations Fundamentals
+## Project Status
 
-## 📚 Learning Outcomes
+| Component | Status |
+|---|---|
+| Splunk Enterprise installation | Completed |
+| Linux authentication monitoring | Completed |
+| Linux system log monitoring | Completed |
+| Windows Universal Forwarder configuration | Completed |
+| Windows Security event collection | Completed |
+| Initial log ingestion verification | Completed |
+| Security detection searches | In progress |
+| Alerts and dashboards | Planned |
+| Incident investigation reports | Planned |
 
-- Understood the architecture and working principles of a SIEM platform.
-- Gained practical experience with centralized log collection.
-- Learned how to configure communication between Splunk Universal Forwarder and Splunk Enterprise.
-- Developed foundational skills in log analysis and security monitoring.
-- Improved understanding of real-world SOC workflows.
+## Tools and Technologies
 
-## 🚀 Future Enhancements
+- Splunk Enterprise
+- Splunk Universal Forwarder
+- Ubuntu Linux
+- Windows 11
+- Windows Security Event Logs
+- Linux System Logs
+- Splunk Search Processing Language
+- Windows Subsystem for Linux 2
 
-- Integrate Linux system logs into Splunk.
-- Create dashboards for security monitoring.
-- Configure alerts for suspicious activities.
-- Investigate failed login attempts and unusual authentication patterns.
-- Map detected activities to MITRE ATT&CK techniques.
-- Develop basic security incident investigation workflows.
+## Future Improvements
 
-## 👨‍💻 Author
+- Develop failed login detection searches.
+- Investigate repeated authentication failures.
+- Configure security alerts.
+- Build a SOC monitoring dashboard.
+- Perform controlled security event investigations.
+- Document incident investigation reports.
 
-**Dhinakar**
+## Learning Outcomes
 
-Computer Science and Business Systems Undergraduate  
-Aspiring SOC Analyst | Cybersecurity | Network Security
+This project provides practical exposure to centralized log collection, endpoint monitoring, Splunk configuration, Windows Security Event Logs, Linux authentication logs and foundational security monitoring workflows.
+
+---
+
+**Project Category:** Cybersecurity | Security Operations Center | Security Information and Event Management
+
+**Status:** Ongoing hands-on learning project.
+ty | Network Security
 
